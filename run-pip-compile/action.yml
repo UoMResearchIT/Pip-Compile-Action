@@ -62,12 +62,15 @@ runs:
       - name: Resolve input and output file paths
         id: resolve-output-file
         run: |
-          input_file="${{ inputs.input-file }}"
-          output_file="${{ inputs.output-file }}"
-
-          echo "INPUT_FILE=$input_file" >> $GITHUB_OUTPUT
-          echo "OUTPUT_FILE=$output_file" >> $GITHUB_OUTPUT
-        shell: bash  
+          for i in $INPUT_REQUIREMENTS_FILES
+          do
+            echo "Compiling $i"
+            pip-compile $INPUT_PIP_COMPILE_ARGS $i
+          done
+        shell: bash
+        env:
+          INPUT_REQUIREMENTS_FILES: ${{ inputs.requirements_files }}
+          INPUTS_PIP_COMPILE_ARGS: ${{ inputs.pip_compile_args }}
 
       - name: Run pip-compile
         run: |
