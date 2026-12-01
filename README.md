@@ -11,5 +11,21 @@ The original project provides GitHub Actions for pip-tools and is open for publi
 
 `pip-compile action` uses pip-compile to manage Python project dependencies and their versions. It takes pyproject.toml or requirements.in as input and generates a requirements.txt file with pinned dependency versions.
 
+## Python, pip, and pip-tools compatibility
+
+Before installing the requested pip and pip-tools versions, the action checks them
+against the Python interpreter available on `PATH`. It uses pip's resolver and
+package metadata for this check. If compatibility cannot be verified, the action
+fails before installation.
+
+Set up the Python version in the calling workflow before using this action. The
+action detects that interpreter automatically; it does not take a separate
+Python-version input. The check validates declared package constraints, not a
+project-maintained list of tested combinations.
+
+The `pip-version: latest` selection and an empty `pip-tools-version` are resolved
+from the configured package index at run time, so the selected versions may
+change over time.
+
 # Credits
 This project is based on the original [pip-tools-actions](https://github.com/UW-GAC/pip-tools-actions) repository. We acknowledge and thank the original project for providing the foundation for this adapted tool.
