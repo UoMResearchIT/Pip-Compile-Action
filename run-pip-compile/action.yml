@@ -47,7 +47,37 @@ runs:
           fi
         shell: bash
       
-      - name: Install pip-tools
+      - name: Check Python and package (pip and pip-tools) compatibility
+      # a preflight before installation.
+      # we needs an existing pip to perform its check 
+        env:
+          PIP_TOOLS_SPEC: ${{ steps.get-pip-tools-version-suffix.outputs.PIP_TOOLS_VERSION }}
+          PIP_VERSION: ${{ inputs.pip-version }}
+        run: |
+          if ! python_version="$(python -c 'import platform; print(platform.python_version())')"; then
+            echo "error: Could not detect the active Python interpreter using 'python' on PATH."
+            exit 1
+          fi
+        
+          if ! python -m pip --version >/dev/null; then
+            echo "error: Could not check compatibility: pip is unavailable for Python ${python_version}."
+            exit 1
+          fi
+
+          if [[ "${PIP_VERSION}" == "latest" ]]; then
+            pip_spec="pip"
+          else
+            pip_spec="pip==${PIP_VERSION}"
+          fi
+
+          echo "Checking Python ${python_version} with ${pip_spec} and ${PIP_TOOLS_SPEC}."
+
+          if ! python -m pip install --dry-run --ignore-installed "${pip_spec}" "${PIP_TOOLS_SPEC}"; then
+            echo "error: Could not verify compatibility for Python ${python_version}, ${pip_spec}, and ${PIP_TOOLS_SPEC}. The resolver failed; failing closed before installation."
+            exit 1
+          fi
+        shell: bash
+      
       # pip-tools-version and pip-version specify the pip-tools and pip versions, respectively.
       # These values are passed via workflow inputs (see the 'inputs' section for details).
         run: |
