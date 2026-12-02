@@ -83,6 +83,9 @@ runs:
             echo "error: Could not verify compatibility for Python ${python_version}, ${pip_spec}, and ${PIP_TOOLS_SPEC}. The resolver failed; failing closed before installation."
             exit 1
           fi
+
+          echo "Compatibility check passed."
+
         shell: bash
       
       - name: Install pip and pip-tools
