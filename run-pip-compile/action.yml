@@ -38,13 +38,6 @@ outputs:
 runs:
   using: "composite"
   steps:
-
-      - name: Symlink current action repo
-        env:
-          action_path: ${{ github.action_path }}
-        run: |
-          if [[ ! -d .github/.action_repo ]]; then ln -fs ${{ env.action_path }}/.. .github/.action_repo; fi
-        shell: bash
       
       - name: Get pip-tools version suffix
         id: get-pip-tools-version-suffix
