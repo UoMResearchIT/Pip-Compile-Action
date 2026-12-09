@@ -26,9 +26,9 @@ action detects that interpreter automatically; it does not take a separate
 Python-version input. The check validates declared package constraints, not a
 project-maintained list of tested combinations.
 
-The `pip-version: latest` selection and an empty `pip-tools-version` are resolved
-from the configured package index at run time, so the selected versions may
-change over time.
+An empty value or `latest` for either `pip-version` or `pip-tools-version` is
+resolved from the configured package index at run time, so the selected versions
+may change over time.
 
 # Credits
 This project is based on the original [pip-tools-actions](https://github.com/UW-GAC/pip-tools-actions) repository. We acknowledge and thank the original project for providing the foundation for this adapted tool.
