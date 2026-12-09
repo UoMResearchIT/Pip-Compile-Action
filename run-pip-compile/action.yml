@@ -36,14 +36,18 @@ runs:
       
       - name: Get pip-tools version suffix
         id: get-pip-tools-version-suffix
+        env:
+          PIP_TOOLS_VERSION: ${{ inputs.pip-tools-version }} 
         run: |
-          if [[ -z "${{ inputs.pip-tools-version }}" ]];
+          if [[ -z "${PIP_TOOLS_VERSION}" || "${PIP_TOOLS_VERSION}" == "latest" ]];
           then
             echo "using latest version of pip-tools";
             echo "PIP_TOOLS_VERSION=pip-tools" >> $GITHUB_OUTPUT;
           else
-            echo "using version ${{ inputs.pip-tools-version }} of pip-tools";
-            echo "PIP_TOOLS_VERSION=pip-tools==${{ inputs.pip-tools-version }}" >> $GITHUB_OUTPUT;
+            echo "using version ${PIP_TOOLS_VERSION} of pip-tools";
+            echo "PIP_TOOLS_VERSION=pip-tools==${PIP_TOOLS_VERSION}" >> $GITHUB_OUTPUT;
+          fi
+        shell: bash
           fi
         shell: bash
       
