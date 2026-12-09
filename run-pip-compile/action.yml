@@ -104,7 +104,7 @@ runs:
         shell: bash
       
       - name: Resolve input and output file paths
-        id: resolve-output-file
+        id: resolve-file-paths
         run: |
           input_file="${{ inputs.input-file }}"
           output_file="${{ inputs.output-file }}"
@@ -117,15 +117,15 @@ runs:
         run: |
           pip-compile \
             ${{ inputs.pip-compile-args }} \
-            -o "${{ steps.resolve-output-file.outputs.OUTPUT_FILE }}" \
-            "${{ steps.resolve-output-file.outputs.INPUT_FILE }}"
+            -o "${{ steps.resolve-file-paths.outputs.OUTPUT_FILE }}" \
+            "${{ steps.resolve-file-paths.outputs.INPUT_FILE }}"
         shell: bash
         
       - name: Detect if any changes were made to the output file
         id: detect-changes
         run: |
           function check() {
-            if [[ -z "$(git status --porcelain  ${{ steps.resolve-output-file.outputs.OUTPUT_FILE}})" ]];
+            if [[ -z "$(git status --porcelain  ${{ steps.resolve-file-paths.outputs.OUTPUT_FILE}})" ]];
             then
               echo "0"
             else
@@ -139,6 +139,6 @@ runs:
       - name: List changes
         if: steps.detect-changes.outputs.CHANGES_DETECTED
         run: |
-          git status ${{ steps.resolve-output-file.outputs.OUTPUT_FILE}}
-          git diff ${{ steps.resolve-output-file.outputs.OUTPUT_FILE}}
+          git status ${{ steps.resolve-file-paths.outputs.OUTPUT_FILE}}
+          git diff ${{ steps.resolve-file-paths.outputs.OUTPUT_FILE}}
         shell: bash
