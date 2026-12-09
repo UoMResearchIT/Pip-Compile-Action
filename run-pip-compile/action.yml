@@ -69,7 +69,7 @@ runs:
       # we needs an existing pip to perform its check 
         env:
           PIP_TOOLS_SPEC: ${{ steps.get-pip-tools-version-suffix.outputs.PIP_TOOLS_VERSION }}
-          PIP_VERSION: ${{ inputs.pip-version }}
+          PIP_SPEC: ${{ steps.get-pip-version-suffix.outputs.PIP_SPEC }}
         run: |
           if ! python_version="$(python -c 'import platform; print(platform.python_version())')"; then
             echo "error: Could not detect the active Python interpreter using 'python' on PATH."
@@ -81,16 +81,10 @@ runs:
             exit 1
           fi
 
-          if [[ "${PIP_VERSION}" == "latest" ]]; then
-            pip_spec="pip"
-          else
-            pip_spec="pip==${PIP_VERSION}"
-          fi
+          echo "Checking Python ${python_version} with ${PIP_SPEC} and ${PIP_TOOLS_SPEC}."
 
-          echo "Checking Python ${python_version} with ${pip_spec} and ${PIP_TOOLS_SPEC}."
-
-          if ! python -m pip install --dry-run --ignore-installed "${pip_spec}" "${PIP_TOOLS_SPEC}"; then
-            echo "error: Could not verify compatibility for Python ${python_version}, ${pip_spec}, and ${PIP_TOOLS_SPEC}. The resolver failed; failing closed before installation."
+          if ! python -m pip install --dry-run --ignore-installed "${PIP_SPEC}" "${PIP_TOOLS_SPEC}"; then
+            echo "error: Could not verify compatibility for Python ${python_version}, ${PIP_SPEC}, and ${PIP_TOOLS_SPEC}. The resolver failed; failing closed before installation."
             exit 1
           fi
 
@@ -103,14 +97,10 @@ runs:
       # These values are passed via workflow inputs (see the 'inputs' section for details).
         env:
           PIP_TOOLS_SPEC: ${{ steps.get-pip-tools-version-suffix.outputs.PIP_TOOLS_VERSION }}
-          PIP_VERSION: ${{ inputs.pip-version }}
+          PIP_SPEC: ${{ steps.get-pip-version-suffix.outputs.PIP_SPEC }}
         run: |
-          if [[ "${PIP_VERSION}" == "latest" ]]; then
-            python -m pip install --upgrade pip
-          else
-            python -m pip install --upgrade "pip==${PIP_VERSION}"
-          fi
-          python -m pip install ${PIP_TOOLS_SPEC}
+          python -m pip install --upgrade "${PIP_SPEC}"
+          python -m pip install "${PIP_TOOLS_SPEC}"
         shell: bash
       
       - name: Resolve input and output file paths
