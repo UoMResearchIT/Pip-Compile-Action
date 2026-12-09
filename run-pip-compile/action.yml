@@ -48,6 +48,19 @@ runs:
             echo "PIP_TOOLS_VERSION=pip-tools==${PIP_TOOLS_VERSION}" >> $GITHUB_OUTPUT;
           fi
         shell: bash
+      
+      - name: Get pip version suffix
+        id: get-pip-version-suffix
+        env:
+          PIP_VERSION: ${{ inputs.pip-version }}
+        run: |
+          if [[ -z "${PIP_VERSION}" || "${PIP_VERSION}" == "latest" ]]; 
+          then
+            echo "using latest version of pip"
+            echo "PIP_SPEC=pip" >> "$GITHUB_OUTPUT"
+          else
+            echo "using version ${PIP_VERSION} of pip"
+            echo "PIP_SPEC=pip==${PIP_VERSION}" >> "$GITHUB_OUTPUT"
           fi
         shell: bash
       
